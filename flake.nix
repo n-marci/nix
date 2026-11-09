@@ -170,25 +170,25 @@
           ];
         };
 
-        yoga = { name, ... }: {
-          deployment = {
-            allowLocalDeployment = true;
-            targetHost = null;
-            tags = hosts.yoga.tags;
-            # keys = hosts.yoga.keys;
-          };
+        # yoga = { name, ... }: {
+        #   deployment = {
+        #     allowLocalDeployment = true;
+        #     targetHost = null;
+        #     tags = hosts.yoga.tags;
+        #     # keys = hosts.yoga.keys;
+        #   };
 
-          imports = [
-            ./hosts/yoga/configuration.nix
+        #   imports = [
+        #     ./hosts/yoga/configuration.nix
 
-            flatpaks.nixosModules.nix-flatpak
-            home-manager.nixosModules.home-manager {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs.flake-inputs = inputs;
-            }
-          ];
-        };
+        #     flatpaks.nixosModules.nix-flatpak
+        #     home-manager.nixosModules.home-manager {
+        #       home-manager.useGlobalPkgs = true;
+        #       home-manager.useUserPackages = true;
+        #       home-manager.extraSpecialArgs.flake-inputs = inputs;
+        #     }
+        #   ];
+        # };
 
         e-yoga = { name, ... }: {
           deployment = {
@@ -292,20 +292,20 @@
         #   ];
         # };
 
-        helix-s = { name, ... }: {
-          deployment = {
-            # allowLocalDeployment = true;
-            # targetUser = hosts.helix-s.user; 
-            targetUser = "colmena";
-            buildOnTarget = true;
-            tags = hosts.helix-s.tags;
-          };
+        # helix-s = { name, ... }: {
+        #   deployment = {
+        #     # allowLocalDeployment = true;
+        #     # targetUser = hosts.helix-s.user; 
+        #     targetUser = "colmena";
+        #     buildOnTarget = true;
+        #     tags = hosts.helix-s.tags;
+        #   };
 
-          imports = [
-            ./hosts/helix-s/configuration.nix
-            disko.nixosModules.disko
-          ];
-        };
+        #   imports = [
+        #     ./hosts/helix-s/configuration.nix
+        #     disko.nixosModules.disko
+        #   ];
+        # };
 
         helix-b = { name, ... }: {
           deployment = {
@@ -435,29 +435,29 @@
           ];
         };
 
-        yoga = nixpkgs.lib.nixosSystem {
-          # inherit system;
-          specialArgs = {
+        # yoga = nixpkgs.lib.nixosSystem {
+        #   # inherit system;
+        #   specialArgs = {
 
-            inherit inputs private hosts stable unstable;
-            # host = {
-            #   hostName = "yoga";
-            # };
-          };
+        #     inherit inputs private hosts stable unstable;
+        #     # host = {
+        #     #   hostName = "yoga";
+        #     # };
+        #   };
 
-          modules = [
-            ./hosts/yoga/configuration.nix
+        #   modules = [
+        #     ./hosts/yoga/configuration.nix
 
-            # disko.nixosModules.disko
-            sops-nix.nixosModules.sops
-            flatpaks.nixosModules.nix-flatpak
-            home-manager.nixosModules.home-manager {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs.flake-inputs = inputs;
-            }
-          ];
-        };
+        #     # disko.nixosModules.disko
+        #     sops-nix.nixosModules.sops
+        #     flatpaks.nixosModules.nix-flatpak
+        #     home-manager.nixosModules.home-manager {
+        #       home-manager.useGlobalPkgs = true;
+        #       home-manager.useUserPackages = true;
+        #       home-manager.extraSpecialArgs.flake-inputs = inputs;
+        #     }
+        #   ];
+        # };
 
         e-yoga = nixpkgs.lib.nixosSystem {
           # inherit system;

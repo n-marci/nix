@@ -47,10 +47,10 @@ in
       #   };
       # };
 
-      owncloud = {
-        enable = true;
-        nodes.service = [ "inspirion" ];
-      };
+      # owncloud = {
+      #   enable = true;
+      #   nodes.service = [ "inspirion" ];
+      # };
 
     ##############################################################################
     # NEXTCLOUD

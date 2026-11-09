@@ -36,53 +36,19 @@ in
   # SERVICE
   ##############################################################################
 
-    services.actual = {
-      enable = true;
-      openFirewall = true;
-      settings = {
-        port = 5006;
-        hostname = "0.0.0.0";
-      };
-    };
+  # placeholder
 
   ##############################################################################
   # NGINX
   ##############################################################################
 
-    services.nginx = {
-      enable = mkDefault true;
-      virtualHosts = {
-        "actual.${private.domains.home}" = {
-          forceSSL = true;
-          useACMEHost = "${private.domains.home}";
-          locations."/".proxyPass = "http://127.0.0.1:5006";
-        };
-      };
-    };
+  # placeholder
 
-  ##############################################################################
-  # DISKO
-  ##############################################################################
-
-  # TODO
-  
-  ##############################################################################
-  # DISKO ON BTRFS TARGET
-  ##############################################################################
-
-  # TODO
-  
   ##############################################################################
   # BTRFS
   ##############################################################################
 
-    services.btrbk.instances.btrbk.settings.volume."/".subvolume = mkIf (cfg.backup) {
-      "${service-dir}/private/actual" = {
-        snapshot_create = "always";
-        snapshot_dir = "/${snapshot-dir}/private/actual";
-        target = "ssh://${hosts.${cfg.backupTarget}.tailscale-ip}/${backup-dir}/${name}/private/actual";
-      };
-    };
+  # placeholder
 
   ##############################################################################
   # YOUTUBE CHANNEL

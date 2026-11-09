@@ -24,29 +24,6 @@ in
     secrets = "sops";
   };
 
-  yoga = {
-    ip = "dynamic";
-    user = "marci";
-    graphics = "intel";
-    tags = [
-      "desktop"
-    ];
-    # sync = {
-    #   id = sync-ids.yoga;
-    #   key = "syncthing-key";
-    #   cert = "syncthing-cert";
-    # };
-    bkp-target = "linc-n2";
-    access = [ ];
-    public-key = ssh-keys.yoga;
-    sync-id = sync-ids.yoga;
-    secrets = "sops";
-    # keys = {
-    #   sync-key = "syncthing-key";
-    #   sync-cert = "syncthing-cert";
-    # };
-  };
-
   e-yoga = {
     ip = "dynamic";
     user = "marci";
@@ -92,21 +69,6 @@ in
     secrets = "sops";
   };
 
-  helix-s = {
-    ip = "dynamic"; # dynamic since otherwise i need to configure wifi manually
-    tailscale-ip = "100.83.225.75";
-    interface = "wlp6s0";
-    user = "marci";
-    tags = [
-      "homelab"
-      "storage"
-      "bkp"
-    ];
-    sync-id = sync-ids.helix-s;
-    bkp-target = "linc-n2";
-    access = [ "yoga" "desktop" "linc-n2" ];
-    secrets = "sops";
-  };
 
   helix-b = {
     ip = "dynamic"; # dynamic since otherwise i need to configure wifi manually

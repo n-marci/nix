@@ -40,9 +40,9 @@ rec {
   # MKMESH
   ##############################################################################
 
-  # builds the colmena hive and the install configurations for all hosts
+  # builds the colmena hive and the nixos configurations for all hosts
   #   colmena apply                                  -> regular deployment
-  #   nixosConfigurations.<host> (e.g. nixos-anywhere) -> first installation
+  #   nixosConfigurations.<host> (e.g. nixos-anywhere) -> first installation, same configuration
   mkMesh = { dir, otherHosts, private, nixpkgs, specialArgs ? { } }:
     let
       nixosHosts = readHosts { inherit dir private; };
@@ -61,10 +61,6 @@ rec {
     in
     {
       inherit colmena colmenaHive;
-
-      # same configuration as deployed by colmena, but with the install profile
-      nixosConfigurations = mapAttrs (_: node: node.extendModules {
-        modules = [ { marci.profiles.install.enable = true; } ];
-      }) colmenaHive.nodes;
+      nixosConfigurations = colmenaHive.nodes;
     };
 }

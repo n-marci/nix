@@ -19,7 +19,7 @@ in
     enable = mkOption {
       type = types.bool;
       default = true;
-      description = "take part in the mesh (disabled for install configurations)";
+      description = "take part in the mesh";
     };
   };
 }

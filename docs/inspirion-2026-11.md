@@ -42,6 +42,7 @@
 7. `btrbk.nix`: the btrbk user has his hashed password written there - better move it to ./private
 8. harden my servers: ovh-vps, inspirion (e.g. hardened kernel)
 9. ~~Postgres 15 → 17/18 upgrade~~ done (Nov 8), cleaned up (Nov 9).
+10. add assertions to the mesh so that typos or unknown host names fail at evaluation instead of doing nothing.
 
 # Maintenance agents.md
 1. dont forget to run nix flake update

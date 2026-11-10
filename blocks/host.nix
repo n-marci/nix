@@ -20,6 +20,7 @@ in
 
     user = mkOption {
       type = str;
+      default = "marci";
       description = "main user of the host";
     };
 
@@ -73,12 +74,12 @@ in
 
       snapshot = mkOption {
         type = str;
-        default = "var/snap";
+        default = "var/lib/.snapshots";
       };
 
       backup = mkOption {
         type = str;
-        default = "srv/bkp";
+        default = "srv/backup";
       };
     };
   };

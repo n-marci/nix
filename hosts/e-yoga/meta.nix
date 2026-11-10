@@ -1,7 +1,6 @@
 { private }:
 
 {
-  user = "marci";
   graphics = "intel";
   tags = [ "desktop" ];
   sync-id = private.sync-ids.e-yoga;

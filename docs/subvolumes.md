@@ -7,11 +7,13 @@ top level (subvolid=5)
 │   └── var/lib/
 │       ├── paperless/      ← subvolume
 │       ├── private/mealie/ ← subvolume
-│       └── .subvolumes/
-│           ├── managed                     paths declared last run
-│           ├── reset/<path>                last reset token
-│           ├── archive/<path>/<timestamp>  read-only archives
-│           └── displaced/                  converted plain dirs
+│       ├── .subvolumes/
+│       │   ├── managed                     paths declared last run
+│       │   ├── reset/<path>                last reset token
+│       │   └── archive/<path>/<timestamp>  read-only archives
+│       └── .snapshots                      snapshots of subvolumes
+│           ├── paperless/      ← snapshot
+│           └── private/mealie/ ← snapshot
 └── @nix, @persist
 ```
 

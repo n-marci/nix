@@ -1,7 +1,6 @@
 { private }:
 
 {
-  user = "marci";
   ip = "dynamic"; # dynamic since otherwise i need to configure wifi manually
   tailscale-ip = "100.83.225.75";
   interface = "wlp6s0";

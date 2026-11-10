@@ -66,7 +66,7 @@
 
       mesh = marci.mkMesh {
         dir = ./hosts;
-        devices = import ./hosts/devices.nix { inherit private; };
+        otherHosts = import ./hosts/others.nix { inherit private; };
         inherit private;
         nixpkgs = unstable;
         specialArgs = { inherit inputs stable unstable; };

@@ -4,7 +4,7 @@
 | ---------- | ------------------------------------------------------------------------------------------ |
 | `lib/`     | Nix functions: `mkHost` builds one host, `mkMesh` builds the colmena hive and install configs |
 | `blocks/`  | Building blocks (NixOS modules). All of them are imported into every host, each is off until enabled |
-| `hosts/`   | One folder per NixOS host, plus `devices.nix` for devices without a config here (phones, linc-n2, …) |
+| `hosts/`   | One folder per NixOS host, plus `others.nix` for devices without a config here (phones, linc-n2, …) |
 | `mesh/`    | Relationships between hosts: which host runs, stores or backs up what                        |
 | `private/` | git-crypt encrypted data (ips, domains, keys, syncthing ids)                                 |
 | `secrets/` | sops encrypted secrets, one file per host                                                    |

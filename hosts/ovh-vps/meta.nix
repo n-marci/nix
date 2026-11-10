@@ -1,7 +1,6 @@
 { private }:
 
 {
-  user = "marci";
   ip = private.ips.ovh-vps;
   tags = [ "vps" ];
 

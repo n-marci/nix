@@ -43,7 +43,7 @@ rec {
   # builds the colmena hive and the install configurations for all hosts
   #   colmena apply                                  -> regular deployment
   #   nixosConfigurations.<host> (e.g. nixos-anywhere) -> first installation
-  mkMesh = { dir, devices, private, nixpkgs, specialArgs ? { } }:
+  mkMesh = { dir, otherHosts, private, nixpkgs, specialArgs ? { } }:
     let
       nixosHosts = readHosts { inherit dir private; };
 
@@ -52,7 +52,7 @@ rec {
           inherit nixpkgs;
           specialArgs = specialArgs // {
             inherit private;
-            hosts = devices // nixosHosts; # facts about every device, used by the mesh
+            hosts = otherHosts // nixosHosts; # facts about every device, used by the mesh
           };
         };
       } // mapAttrs (name: meta: mkHost { inherit name meta dir; }) nixosHosts;

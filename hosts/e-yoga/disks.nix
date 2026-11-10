@@ -1,5 +1,6 @@
-{ lib, user, ... }:
+{ config, lib, ... }:
 let
+  inherit (config.marci.host) user;
   disk = "/dev/disk/by-id/ata-SanDisk_SSD_PLUS_1000GB_23132T801154";
 in
 {

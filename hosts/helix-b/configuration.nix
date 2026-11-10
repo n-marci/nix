@@ -1,33 +1,20 @@
-{ pkgs, name, user, lib, lts-kernel, ... }:
+{ pkgs, lib, unstable, ... }:
 
 {
-  imports = (
-      # import ../../modules/configurations ++
-      # import ../../modules/desktops ++
-      # import ../../modules/programs ++
-      import ../../modules/services
-    ) ++ ([
-      ../../modules/hosts/baremetals.nix
-      ../../modules/hosts/common.nix
-      ../../modules/hosts/servers.nix
-      ../../modules/hosts/mesh.nix
-      ./hardware-configuration.nix
-      ./disks.nix
-
-      ../../modules/configurations/networking.nix
-      ../../modules/configurations/virtualisation.nix
-    ]);
+  imports = [
+    ./hardware-configuration.nix
+    ./disks.nix
+  ];
 
   ##############################################################################
-  # FLEET
+  # MARCI
   ##############################################################################
 
   marci = {
-    hosts = {
+    profiles = {
       baremetal.enable = true;
       common.enable = true;
       server.enable = true;
-      # mesh.enable = true;
     };
 
   ##############################################################################
@@ -35,12 +22,6 @@
   ##############################################################################
 
     services = {
-      btrfs-create-subvolumes = {
-        enable = true;
-        device = "/dev/disk/by-partlabel/nixos";
-        subvolumes = lib.mkAfter [ "@test" "@test2" "@test3" ];
-      };
-
       # immich = {
       #   enable = true;
       #   nodes = {
@@ -83,12 +64,12 @@
     };
   };
 
-  fleet = {
-    # paperless = {
-    #   enable = true;
-    # };
-    # nginx.enable = true;
-  };
+  # marci.services = {
+  #   paperless = {
+  #     enable = true;
+  #   };
+  #   nginx.enable = true;
+  # };
 
   ##############################################################################
   # BOOT
@@ -102,7 +83,7 @@
   # set the timeout for the screen going dark - value in seconds
   boot.kernelParams = [ "consoleblank=120" ];
 
-  boot.kernelPackages = lts-kernel;
+  boot.kernelPackages = unstable.linuxPackages_6_6;
 
   ##############################################################################
   # STORAGE SETUP

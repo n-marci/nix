@@ -1,19 +1,12 @@
-{ pkgs, config, user, latest-kernel, ... }:
+{ pkgs, config, unstable, ... }:
 
+let
+  inherit (config.marci.host) user;
+in
 {
-  imports = (
-      import ../../modules/configurations ++
-      import ../../modules/hosts ++
-      import ../../modules/desktops ++
-      import ../../modules/programs ++
-      import ../../modules/services
-    ) ++ ([
-      # ../shared/baremetals.nix
-      # ../shared/common.nix
-      # ../../modules/configurations/hosts/gui.nix
-      # ../../modules/configurations/hosts/mobile.nix
-      ./hardware-configuration.nix
-    ]);
+  imports = [
+    ./hardware-configuration.nix
+  ];
 
   ##############################################################################
   # PLAYGROUND
@@ -37,22 +30,18 @@
   # nix.settings.trusted-users = [ "marci" ];
 
   ##############################################################################
-  # FLEET
+  # MARCI
   ##############################################################################
 
   marci = {
-    hosts = {
+    profiles = {
       baremetal.enable = true;
       common.enable = true;
       gui.enable = true;
       mobile.enable = true;
-      mesh.enable = true;
     };
-  };
 
-  fleet = {
-    plymouth.enable = true;
-    # syncthing.enable = true;
+    configurations.plymouth.enable = true;
   };
 
   ##############################################################################
@@ -65,7 +54,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 0;
 
-  boot.kernelPackages = latest-kernel;
+  boot.kernelPackages = unstable.linuxPackages_latest;
 
   ##############################################################################
   # STATE VERSION

@@ -1,33 +1,19 @@
-{ config, pkgs, unstable, modulesPath, name, user, hosts, private, latest-kernel, ... }:
+{ config, pkgs, unstable, modulesPath, hosts, private, ... }:
 
-# let
-#   inherit (private) emails;
-# in
+let
+  inherit (config.marci.host) user;
+  # inherit (private) emails;
+in
 {
-  imports = (
-      # import ../../modules/configurations ++
-      # import ../../modules/desktops ++
-      # import ../../modules/programs ++
-      import ../../modules/services
-    ) ++ ([
-      (modulesPath + "/installer/scan/not-detected.nix")
-      (modulesPath + "/profiles/qemu-guest.nix")
-
-      # ../../modules/hosts/baremetals.nix
-      # ../../modules/hosts/vms.nix
-      ../../modules/hosts/common.nix
-      ../../modules/hosts/servers.nix
-      ../../modules/hosts/mesh.nix
-      ./hardware-configuration.nix
-      ./disk-config.nix
-
-      # ../../modules/programs/helix.nix
-      ../../modules/configurations/networking.nix
-      ../../modules/configurations/virtualisation.nix
-    ]);
+  imports = [
+    (modulesPath + "/installer/scan/not-detected.nix")
+    (modulesPath + "/profiles/qemu-guest.nix")
+    ./hardware-configuration.nix
+    ./disk-config.nix
+  ];
 
   ##############################################################################
-  # FLEET
+  # MARCI
   ##############################################################################
 
   marci = {
@@ -37,15 +23,10 @@
     # TODO: look through modules if everything the common configurations work out
     # TODO: configure pangolin
     
-    hosts = {
+    profiles = {
       common.enable = true; # common enables sops and tailscale. May be not necessary for the vps
     #   server.enable = true;
-      mesh.enable = true;
     };
-  };
-
-  fleet = {
-    # TODO
   };
 
   nix.settings.trusted-users = [ "colmena" ];
@@ -88,7 +69,7 @@
   # set the timeout for the screen going dark - value in seconds
   boot.kernelParams = [ "consoleblank=120" ];
 
-  boot.kernelPackages = latest-kernel;
+  boot.kernelPackages = unstable.linuxPackages_latest;
 
   ##############################################################################
   # SSH
@@ -104,11 +85,11 @@
 
   users.users = {
     root.openssh.authorizedKeys.keys = [ # allow user marci to login with my devices
-      hosts.yoga.public-key
+      hosts.e-yoga.public-key
     ];
 
     ${user}.openssh.authorizedKeys.keys = [ # allow user marci to login with my devices
-      hosts.yoga.public-key
+      hosts.e-yoga.public-key
     ];
 
     colmena = { # create priviliged user for the deployment of colmena
@@ -118,7 +99,7 @@
       # group = "${config.deployment.targetUser}";
       shell = pkgs.bashInteractive;
       openssh.authorizedKeys.keys = [
-        hosts.yoga.public-key
+        hosts.e-yoga.public-key
       ];
     };
   };

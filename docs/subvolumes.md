@@ -100,7 +100,7 @@ Keeping the same value, or removing it, does nothing afterwards.
 
 ## btrbk
 
-`modules/services/btrbk.nix` now creates every configured `snapshot_dir` via tmpfiles. btrbk used to abort because these directories were missing.
+`blocks/services/btrbk.nix` now creates every configured `snapshot_dir` via tmpfiles. btrbk used to abort because these directories were missing.
 Archives are **local only**. btrbk does not back them up.
 
 ## Caveats

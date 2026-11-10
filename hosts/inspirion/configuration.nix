@@ -1,41 +1,27 @@
-{ pkgs, name, user, lts-kernel, latest-kernel, ... }:
+{ pkgs, unstable, ... }:
 
 {
-  imports = (
-      # import ../../modules/configurations ++
-      # import ../../modules/desktops ++
-      # import ../../modules/programs ++
-      import ../../modules/services
-    ) ++ ([
-      ../../modules/hosts/baremetals.nix
-      ../../modules/hosts/common.nix
-      ../../modules/hosts/servers.nix
-      ../../modules/hosts/mesh.nix
-      ./hardware-configuration.nix
-      ./disks.nix
-
-      # ../../modules/programs/helix.nix
-      ../../modules/configurations/networking.nix
-      ../../modules/configurations/virtualisation.nix
-    ]);
+  imports = [
+    ./hardware-configuration.nix
+    ./disks.nix
+  ];
 
   ##############################################################################
-  # FLEET
+  # MARCI
   ##############################################################################
 
   marci = {
-    hosts = {
+    profiles = {
       baremetal.enable = true;
       common.enable = true;
       server.enable = true;
-      mesh.enable = true;
     };
 
     # service state in /var/lib as btrfs subvolumes, archived when a service is disabled
     subvolumes.enable = true;
   };
 
-  fleet = {
+  marci.services = {
     # syncthing = {
     #   enable = true;
     #   versioning = true;
@@ -96,7 +82,7 @@
   # set the timeout for the screen going dark - value in seconds
   boot.kernelParams = [ "consoleblank=120" ];
 
-  boot.kernelPackages = latest-kernel;
+  boot.kernelPackages = unstable.linuxPackages_latest;
 
   ##############################################################################
   # STATE VERSION

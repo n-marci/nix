@@ -48,7 +48,7 @@ in
                   };
 
                   # service state in /var/lib is NOT declared here - it lives in nested
-                  # subvolumes managed by marci.subvolumes (modules/services/subvolumes.nix)
+                  # subvolumes managed by marci.subvolumes (blocks/services/subvolumes.nix)
                 };
               };
             };

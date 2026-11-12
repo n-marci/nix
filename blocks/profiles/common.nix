@@ -72,9 +72,10 @@ in
 
     # marci.configurations.networking.enable = true;
     networking.hostName = name;
-    networking.firewall.allowedUDPPorts = [ 41641 3478 ]; # UDP for tailscale is blocked if not opened
-    networking.firewall.allowedTCPPorts = [ 22000 38742 ]; # TCP for tailscale is blocked if not opened
-    services.tailscale.enable = true;
+    services.tailscale = {
+      enable = true;
+      openFirewall = true; # only UDP 41641 is needed for direct connections
+    };
 
   ##############################################################################
   # BASH & SHELL

@@ -36,7 +36,7 @@
 1. `btrbk.nix`: `mkIf (attrNames cfg.settings == [])` is inverted. Instances with settings (immich, nextcloud, actual, syncthing) and the retention defaults incl. `ssh_user = "btrbk"` never get applied.
 2. As a result, btrbk connects as `root@helix-s`, and helix-s is offline anyway.
 3. `ocis` fails because its state dir is empty.
-4. helix-s and ovh-vps don't evaluate: `lts-kernel` is missing from the colmena specialArgs. This was already the case before these changes.
+4. helix-s and ovh-vps don't evaluate: `lts-kernel` is missing from the colmena specialArgs. This was already the case before these changes. (Nov 12: ovh-vps evaluates and builds again, see `docs/ovh-vps-2026-11.md`.)
 5. ~~Cleanup~~ done (Nov 6): old `@name` subvolumes, `rescue/*`, `var/bkp/*` and the paperless `.bak` were deleted, and `migrateFrom` was removed from the module.
 6. `modules/services/btrfs-create-subvolumes.nix` is superseded (only helix-b uses it).
 7. `btrbk.nix`: the btrbk user has his hashed password written there - better move it to ./private

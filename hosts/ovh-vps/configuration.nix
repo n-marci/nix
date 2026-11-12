@@ -79,15 +79,12 @@ in
     enable = true;
     settings = {
       PasswordAuthentication = false;
-      # PermitRootLogin = "no";
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
     };
   };
 
   users.users = {
-    root.openssh.authorizedKeys.keys = [ # allow user marci to login with my devices
-      hosts.e-yoga.public-key
-    ];
-
     ${user}.openssh.authorizedKeys.keys = [ # allow user marci to login with my devices
       hosts.e-yoga.public-key
     ];

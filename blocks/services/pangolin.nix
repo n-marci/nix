@@ -122,18 +122,19 @@ in
         traefik = {
           cert_resolver = "letsencrypt";
           prefer_wildcard_cert = true;
-          allow_raw_resources = true;
+          allow_raw_resources = false; # only http resources are published
         };
 
         flags = {
           require_email_verification = false;
           disable_signup_without_invite = true;
           disable_user_create_org = true;
-          allow_raw_resources = true;
+          allow_raw_resources = false;
           # Must be true - nixpkgs bug creates api.${baseDomain} routers even when false
+          # the routers are restricted to the tailnet below
           enable_integration_api = true;
-          disable_local_sites = false;
-          # disable_basic_wireguard_sites = true; # Using Tailscale instead
+          disable_local_sites = true; # all resources go through newt, so nothing may target the vps itself
+          disable_basic_wireguard_sites = true;
           disable_product_help_banners = true;
         };
       };
@@ -157,6 +158,18 @@ in
     services.traefik = mkIf (elem name cfg.nodes.pangolin) {
       # package = unstable.pkgs.traefik;
       environmentFiles = [ config.sops.secrets.traefik-env.path ];
+
+      # the integration API (api.<domain>) is only reachable from localhost and the tailnet
+      dynamicConfigOptions.http = {
+        middlewares.tailnet-only.ipAllowList.sourceRange = [
+          "127.0.0.1/32"
+          "::1/128"
+          "100.64.0.0/10" # tailscale IPv4
+          "fd7a:115c:a1e0::/48" # tailscale IPv6
+        ];
+        routers.int-api-router.middlewares = [ "tailnet-only" ];
+        routers.int-api-router-redirect.middlewares = lib.mkForce [ "tailnet-only" "redirect-to-https" ];
+      };
       # staticConfigOptions = {
 
       #   providers = {

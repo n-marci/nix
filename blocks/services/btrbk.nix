@@ -1,6 +1,6 @@
 # btrbk config
 
-{ config, pkgs, lib, hosts, private, ... }:
+{ config, pkgs, lib, hosts, private, nodes, ... }:
 
 let
   inherit (config.marci.host) name;
@@ -8,7 +8,19 @@ let
   snapshot-dir = config.marci.host.dirs.snapshot;
   backup-dir = config.marci.host.dirs.backup;
   cfg = config.marci.services.btrbk;
-  inherit (lib) mkEnableOption mkOption mkIf mkDefault mkMerge mapAttrsToList attrNames types;
+  inherit (lib) mkEnableOption mkOption mkIf mkDefault mkMerge mapAttrsToList attrNames attrValues types;
+
+  # all string values of `key` anywhere in a (nested) btrbk settings attrset
+  findKey = key: v:
+    if lib.isAttrs v then
+      lib.concatLists (mapAttrsToList (k: v':
+        if k == key && lib.isString v' then [ v' ] else findKey key v'
+      ) v)
+    else [ ];
+
+  findInInstances = key: instances: lib.concatMap (i: findKey key i.settings) (attrValues instances);
+
+  isSource = lib.any (i: i.settings != { }) (attrValues cfg.instances);
 in
 {
   
@@ -45,7 +57,7 @@ in
 
     publicKey = mkOption {
       type = types.str;
-      default = private.ssh-keys.inspirion;
+      default = private.ssh-keys.btrbk-inspirion;
     };
   };
   
@@ -62,13 +74,7 @@ in
     # btrbk aborts if a snapshot_dir does not exist, so create every one that is configured
     {
       systemd.tmpfiles.rules = let
-        findSnapshotDirs = v:
-          if lib.isAttrs v then
-            lib.concatLists (lib.mapAttrsToList (k: v':
-              if k == "snapshot_dir" && lib.isString v' then [ v' ] else findSnapshotDirs v'
-            ) v)
-          else [ ];
-        dirs = lib.unique (lib.concatMap (i: findSnapshotDirs i.settings) (lib.attrValues config.services.btrbk.instances));
+        dirs = lib.unique (findInInstances "snapshot_dir" config.services.btrbk.instances);
       in map (dir: "d ${dir} 0755 root root - -") dirs;
     }
 
@@ -98,6 +104,7 @@ in
             stream_compress = "zstd";
             backend_remote = "btrfs-progs-sudo"; # so that i dont need root login for send
             ssh_user = "btrbk"; # so that i dont need root login for send
+            ssh_identity = config.sops.secrets.btrbk-ssh-key.path;
 
             # volume."/".subvolume = {
 
@@ -107,6 +114,12 @@ in
       })
       cfg.instances
     );
+
+    # private key of the btrbk user, its public key is authorized on the target (publicKey)
+    sops.secrets.btrbk-ssh-key = mkIf isSource {
+      owner = "btrbk";
+      mode = "0400";
+    };
 
   ##############################################################################
   # SOURCE SECURITY
@@ -148,6 +161,29 @@ in
 
   # TODO
   
+  ##############################################################################
+  # TARGET DIRECTORIES
+  ##############################################################################
+
+    # btrbk only receives into existing directories, so create every target
+    # directory that any node of the mesh sends to this host
+    # not via tmpfiles: if the backup disk is missing the directories must not
+    # be created on the root filesystem, so this unit fails instead
+    systemd.services.btrbk-target-dirs = mkIf (cfg.target) (let
+      prefix = "ssh://${config.marci.host.tailscale-ip}/";
+      targets = lib.concatMap (node: findInInstances "target" node.config.services.btrbk.instances) (attrValues nodes);
+      dirs = lib.unique (map (lib.removePrefix prefix) (lib.filter (lib.hasPrefix prefix) targets));
+    in {
+      description = "Create btrbk target directories";
+      wantedBy = [ "multi-user.target" ];
+      unitConfig.RequiresMountsFor = [ "/${backup-dir}" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArgs (map (dir: "/${dir}") dirs)}";
+      };
+    });
+
   ##############################################################################
   # TARGET USER
   ##############################################################################

@@ -16,61 +16,8 @@
       common.enable = true;
       server.enable = true;
     };
-
-  ##############################################################################
-  # RESCUE
-  ##############################################################################
-
-    services = {
-      # immich = {
-      #   enable = true;
-      #   nodes = {
-      #     service = [ "helix-b" ];
-      #   };
-      # };
-
-      # nextcloud = {
-      #   enable = true;
-      #   host = "helix-b";
-      # };
-    };
   };
   
-  disko.devices = {
-    disk.internal = {
-      content = {
-        partitions = {
-          root = {
-            content = {
-              extraArgs = [ ];
-              subvolumes = {
-                "@test" = {
-                  mountpoint = "/var/lib/test";
-                  mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                };
-                "@test2" = {
-                  mountpoint = "/var/lib/test2";
-                  mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                };
-                "@test3" = {
-                  mountpoint = "/var/lib/test3";
-                  mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                };
-              };
-            };
-          };
-        };
-      };
-    };
-  };
-
-  # marci.services = {
-  #   paperless = {
-  #     enable = true;
-  #   };
-  #   nginx.enable = true;
-  # };
-
   ##############################################################################
   # BOOT
   ##############################################################################
@@ -83,19 +30,26 @@
   # set the timeout for the screen going dark - value in seconds
   boot.kernelParams = [ "consoleblank=120" ];
 
-  boot.kernelPackages = unstable.linuxPackages_6_6;
+  boot.kernelPackages = unstable.linuxPackages_latest;
 
   ##############################################################################
   # STORAGE SETUP
   ##############################################################################
 
-  # fileSystems."/media/bkp" = {
-  #   device = "/dev/disk/by-uuid/a6237260-b23e-49c2-963c-c9a9b97b5190";
-  #   fsType = "btrfs";
-  #   options = [
-  #     "nofail" # Prevent system from failing if this drive doesn't mount
-  #   ];
-  # };
+  # external usb disk (WD My Passport 4TB) for the btrbk backups of the mesh
+  # not in disko on purpose, so a reinstall never formats the backups
+  # formatted once by hand: mkfs.btrfs -L backup <part> && btrfs subvolume create <mnt>/@backup
+  fileSystems."/srv/backup" = {
+    device = "/dev/disk/by-uuid/bfe19638-5bca-4d17-a848-d0bc0533ed8e";
+    fsType = "btrfs";
+    options = [
+      "subvol=@backup"
+      "compress=zstd"
+      "noatime"
+      "nofail" # Prevent system from failing if this drive doesn't mount
+      "x-systemd.device-timeout=10s"
+    ];
+  };
 
   ##############################################################################
   # NETWORKING

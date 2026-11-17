@@ -55,7 +55,7 @@ in
       enable = true;
       hostName = "nextcloud.${private.domains.home}";
       # hostName = "192.168.66.21";
-      package = pkgs.nextcloud34;
+      package = pkgs.nextcloud35;
       configureRedis = true;
       database.createLocally = true;
       maxUploadSize = "16G";

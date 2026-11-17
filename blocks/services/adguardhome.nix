@@ -28,11 +28,12 @@ in
 
     services.adguardhome = {
       enable = true;
-      port = 3000;
+      # port = 3000;
       openFirewall = true;
       # mutableSettings = false;
       settings = {
-        address = "0.0.0.0:3000";
+        # address = "0.0.0.0:3000";
+        http.address = "0.0.0.0:3000";
     #     rewrites:
     # - domain: '*.${private.domains.home}'
     #   answer: 192.168.66.35

@@ -1,8 +1,9 @@
 # paperless config
 
-{ config, lib, hosts, private, ... }:
+{ config, lib, pkgs, inputs, hosts, private, ... }:
 
 let
+  paperless-pkgs = import inputs.nixpkgs-paperless { inherit (pkgs.stdenv.hostPlatform) system; };
   inherit (config.marci.host) name;
   service-dir = config.marci.host.dirs.service;
   snapshot-dir = config.marci.host.dirs.snapshot;
@@ -42,6 +43,8 @@ in
 
     services.paperless = {
       enable = true;
+      # TODO: drop the pin (and the flake input) once nixpkgs' paperless-ngx accepts its torch version (3.4.2 needs torch >=2.13,<2.15)
+      package = paperless-pkgs.paperless-ngx;
       port = 28981;
       address = "0.0.0.0"; # default is localhost - 0.0.0.0 makes the instance available in the whole network
       settings = {

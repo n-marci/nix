@@ -15,6 +15,8 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    # paperless-ngx 3.4.2 needs torch >=2.13,<2.15; this rev has torch 2.14.1 (see blocks/services/paperless.nix)
+    nixpkgs-paperless.url = "github:nixos/nixpkgs/d4f25a3e562008648d45bcf2d70bcc7422cad84e";
 
     sops-nix = {
       url = "github:mic92/sops-nix";

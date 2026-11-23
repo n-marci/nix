@@ -56,8 +56,8 @@
 9. ~~Postgres 15 → 17/18 upgrade~~ done (Nov 8), cleaned up (Nov 9).
 10. add assertions to the mesh so that typos or unknown host names fail at evaluation instead of doing nothing.
 11. `var/lib/postgresql` and `var/lib/psql-export` are snapshotted and sent by both the immich and the nextcloud instance (twice the space on helix-b).
-12. Tailscale SSH (`--ssh` in `server.nix`) is not active on helix-b (`RunSSH: false`). `extraUpFlags` only apply on the first `tailscale up`. btrbk relies on plain OpenSSH there, so if Tailscale SSH is ever enabled, check that btrbk still authenticates.
-13. Old snapshots in `/var/snap/{paperless,private/mealie}` on inspirion are no longer managed (new `snapshot_dir` is `/var/lib/.snapshots`). They can be deleted.
+12. ~~Tailscale SSH on helix-b~~ enabled (Nov 16). It owns port 22 on the tailnet IP, so btrbk failed from Nov 16 23:00 ("tailnet policy does not permit you to SSH"). Fixed (Nov 17) with a Tailscale SSH rule in the tailnet policy (admin console, not in nix) that allows inspirion → helix-b as user `btrbk`. Consequence: Tailscale SSH ignores `authorized_keys`, so the `ssh_filter_btrbk.sh` command restriction and the `btrbk-ssh-key` no longer apply over Tailscale. The btrbk user is limited only by its sudo rules (btrfs, mkdir, readlink).
+13. ~~Old snapshots in `/var/snap`~~ deleted (Nov 17) after the new backups were verified.
 
 # Maintenance agents.md
 1. dont forget to run nix flake update

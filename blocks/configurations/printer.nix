@@ -34,10 +34,17 @@ in
     # Enable SANE to scan documents
     hardware.sane = {
       enable = true;
-      extraBackends = [ pkgs.sane-airscan ];
-      brscan4 = {
-        enable = true;
-      };
+      extraBackends = [
+        ### temporary ###
+        # (pkgs.brscan4.overrideAttrs (old: {
+        #  passthru.saneBackendNames = [ "brother4" ];
+        # }))
+        ### temporary ###
+        pkgs.sane-airscan
+      ];
+      # brscan4 = {
+      #   enable = true;
+      # };
     };
 
     # enables network printers? - so far not used?

@@ -100,7 +100,7 @@ with lib; {
         # extraDomainNames = [ "nextcloud.ts.${private.domains.home}" "immich.ts.${private.domains.home}" ];
         group = "nginx";
         dnsProvider = "cloudflare";
-        dnsPropagationCheck = true;
+        dnsAuthoritativePropagationCheck = true;
         credentialFiles = {
           CLOUDFLARE_DNS_API_TOKEN_FILE = config.sops.secrets.cloudflare-marcelnet.path;
         };

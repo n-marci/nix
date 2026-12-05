@@ -255,6 +255,7 @@ in
     
       # firefox
       # librewolf
+      brave
 
       ###################
       # gui program

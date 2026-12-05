@@ -66,7 +66,7 @@ in {
         dconf-editor
         adw-gtk3
         # gettext # needed for battery-charging-health and also ideapad controls extensions
-        libgda6 # needed for copyous
+        # libgda6 # needed for copyous
         gsound # needed for copyous
       ]) ++ (with pkgs.gnomeExtensions; [
         copyous
@@ -74,8 +74,8 @@ in {
 
       sessionVariables = {
         # LD_LIBRARY_PATH = "${pkgs.libgda6}/lib:${pkgs.gsound}/lib:\${LD_LIBRARY_PATH}";
-        LD_LIBRARY_PATH =  [ "${pkgs.libgda6}/lib" "${pkgs.gsound}/lib" ];
-        GI_TYPELIB_PATH = "${pkgs.libgda6}/lib/girepository-1.0:${pkgs.gsound}/lib/girepository-1.0:\${GI_TYPELIB_PATH}";
+        # LD_LIBRARY_PATH =  [ "${pkgs.libgda6}/lib" "${pkgs.gsound}/lib" ];
+        # GI_TYPELIB_PATH = "${pkgs.libgda6}/lib/girepository-1.0:${pkgs.gsound}/lib/girepository-1.0:\${GI_TYPELIB_PATH}";
       };
 
       gnome.excludePackages = (with pkgs; [
@@ -404,7 +404,7 @@ in {
         # copyous
       ]) ++ (with pkgs; [
         gettext # needed for battery-charging-health and also ideapad controls extensions
-        libgda6 # needed for copyous
+        # libgda6 # needed for copyous
         gsound # needed for copyous
       ]);
     };

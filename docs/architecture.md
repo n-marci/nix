@@ -39,6 +39,10 @@ since every block is evaluated on every host.
 and each service block checks `config.marci.host.name` to decide which part to run on the current host.
 `marci.mesh.enable = false` takes a host out of the mesh.
 
+`mesh/access.nix` sets the `admins` and which devices may log in as which user (`marci`, `colmena`) on the servers
+(every host running sshd). Admins can also decrypt every sops file: `.sops.yaml` is generated from the `age-key` of
+every host and the admins with `nix run .#sops-config`, which also re-keys `secrets/`. Never edit `.sops.yaml` by hand.
+
 Changing the mesh usually touches several hosts - deploy all of them together, e.g. `colmena apply --on @homelab,@vps`.
 
 ## Outputs
@@ -46,21 +50,19 @@ Changing the mesh usually touches several hosts - deploy all of them together, e
 - `colmena apply` - regular deployment (`colmenaHive`).
 - `nixosConfigurations.<host>` - the exact same configuration as the colmena node, used for the first
   installation with nixos-anywhere.
+- `nix run .#add-host` - add and install a new host (`scripts/add-host.sh`).
+- `nix run .#sops-config` - write `.sops.yaml` and re-key `secrets/` (`scripts/sops-config.sh`).
 
 ## Adding a host
 
-1. `hosts/<name>/meta.nix`, `configuration.nix`, `hardware-configuration.nix` (and `disks.nix` for disko).
-2. Generate the host's age key into a staging dir and add it to `.sops.yaml`:
-   `age-keygen -o /tmp/<name>/home/marci/.config/sops/age/keys.txt`
-3. `secrets/<name>.yaml` + a rule in `.sops.yaml`, then `sops updatekeys secrets/*.yaml` for the files it should read.
-4. `git add` the new files - flakes only see tracked files.
-5. Install with the age key in place, so sops secrets and the mesh work on first boot:
+1. Create `hosts/<name>/` with `meta.nix` (incl. `public-key`, `age-key` and `sync-id` from `private/`),
+   `configuration.nix` (importing `./hardware-configuration.nix` and `./disks.nix`) and `disks.nix`
+   with `/dev/disk/by-id/xxx` as the disk.
+2. Boot the target into the NixOS installer and run, on an admin machine:
    ```sh
-   nixos-anywhere --flake .#<name> \
-     --extra-files /tmp/<name> \
-     --chown /home/marci 1000:100 \
-     --generate-hardware-config nixos-generate-config ./hosts/<name>/hardware-configuration.nix \
-     root@<ip>
+   nix run .#add-host -- [--admin] <name> <installer-ip> [syncthing-role|none]
    ```
-6. Afterwards deploy with `colmena apply --on <name>`. Remote deploys need ssh and the `colmena` user on the
-   host (the `server` profile provides both); desktops can use `allowLocalDeployment` instead.
+   It generates the hardware config, asks for the disk, creates the ssh, age and syncthing keys, registers them in
+   `private/`, `mesh/` and `secrets/`, regenerates `.sops.yaml`, builds and installs with nixos-anywhere and sets the
+   user password. Every step can be re-run.
+3. Commit, deploy the other hosts (syncthing devices, ssh keys) and run `sudo tailscale up` on the new host.

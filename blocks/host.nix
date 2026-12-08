@@ -65,6 +65,12 @@ in
       description = "public ssh key of the host";
     };
 
+    age-key = mkOption {
+      type = nullOr str;
+      default = null;
+      description = "public age key of the host, used for sops (.sops.yaml)";
+    };
+
     # paths relative to / without leading slash
     dirs = {
       service = mkOption {

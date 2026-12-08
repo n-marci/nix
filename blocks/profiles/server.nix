@@ -66,11 +66,8 @@ in
       };
     };
 
+    # authorized keys come from mesh/access.nix
     users.users = {
-      ${user}.openssh.authorizedKeys.keys = [ # allow user marci to login with my devices
-        hosts.e-yoga.public-key
-      ];
-
       # colmena = { # create priviliged user for the deployment of colmena
       #   isNormalUser = true;
       # };
@@ -78,9 +75,6 @@ in
         isSystemUser = true;
         group = "${config.deployment.targetUser}";
         shell = pkgs.bashInteractive;
-        openssh.authorizedKeys.keys = [
-          hosts.e-yoga.public-key
-        ];
       };
     };
 

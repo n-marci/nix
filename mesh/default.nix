@@ -8,6 +8,7 @@ let
 in
 {
   imports = [
+    ./access.nix
     ./services.nix
   ];
 

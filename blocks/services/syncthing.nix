@@ -8,7 +8,7 @@ let
   snapshot-dir = config.marci.host.dirs.snapshot;
   backup-dir = config.marci.host.dirs.backup;
   cfg = config.marci.services.syncthing;
-  inherit (lib) mkEnableOption mkOption mkIf mkDefault types elem;
+  inherit (lib) mkEnableOption mkOption mkIf mkDefault types elem unique genAttrs concatStringsSep;
   inherit (builtins) filter concatLists;
 in
 {
@@ -79,6 +79,9 @@ in
   let
     # devices = filter (x: x != "${name}") (concatLists [ cfg.homes cfg.servers cfg.other ]); # concatenete together all devices in the mesh and filter out the host
     devices = (concatLists [ cfg.homes cfg.servers cfg.phones cfg.whatsapp ]);
+    # every device with a role, including this host (folders reference devices by name)
+    allDevices = unique (concatLists [ cfg.homes cfg.servers cfg.phones cfg.whatsapp cfg.banking cfg.notepad ]);
+    missingIds = filter (device: (hosts.${device} or { }).sync-id or null == null) allDevices;
     path =
       if (elem "${name}" cfg.homes) then "/home/${user}"
       else if (elem "${name}" cfg.servers) then "/${service-dir}/syncthing"
@@ -105,19 +108,10 @@ in
     # DEVICES
     ##############################################################################
 
-        devices = {
-          "inspirion" = { id = hosts.inspirion.sync-id; };
-          "helix-b" = { id = hosts.helix-b.sync-id; };
-          "unicorn" = { id = hosts.unicorn.sync-id; };
-          "e-yoga" = { id = hosts.e-yoga.sync-id; };
-          "note-9" = { id = hosts.note-9.sync-id; };
-          "pixel-8" = { id = hosts.pixel-8.sync-id; };
-          "pixel-8-whatsapp" = { id = hosts.pixel-8-whatsapp.sync-id; };
-          "pixel-8-banking" = { id = hosts.pixel-8-banking.sync-id; };
-          "nomad" = { id = hosts.nomad.sync-id; };
-          "s20-plus" = { id = hosts.s20-plus.sync-id; };
-          "s20-plus-wa" = { id = hosts.s20-plus-wa.sync-id; };
-        };
+        devices =
+          if missingIds != [ ]
+          then throw "marci.services.syncthing: no host or sync-id for ${concatStringsSep ", " missingIds}"
+          else genAttrs allDevices (device: { id = hosts.${device}.sync-id; });
 
     ##############################################################################
     # FOLDERS

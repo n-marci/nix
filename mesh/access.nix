@@ -1,19 +1,25 @@
+# who may log in where and who administrates the mesh
+
+{ config, lib, ... }:
+
+let
+  cfg = config.marci.mesh;
+  inherit (lib) mkIf;
+
+  # full admins: ssh into every server and decrypt every sops file
+  # after a change: nix run .#sops-config, then deploy the servers
+  admins = [ "e-yoga" "unicorn" ];
+in
 {
-  access.user = {
+  config = mkIf (cfg.enable) {
+    marci.configurations.access = {
+      enable = true;
+      inherit admins;
 
-    marci = {
-      from = [ "e-yoga" "unicorn" "pixel-8" ];
-      to = [ "inspirion" "ovh-vps" "helix-b" "linc-n2" ];
-    };
-
-    colmena = {
-      from = [ "e-yoga" "unicorn" ];
-      to = [ "inspirion" "ovh-vps" "helix-b" "linc-n2" ];
-    };
-
-    btrbk = {
-      from = [ "e-yoga" "unicorn" "inspirion" ];
-      to = [ "helix-b" ];
+      users = {
+        marci.from = admins; # pixel-8 needs a public-key in hosts/others.nix first
+        colmena.from = admins;
+      };
     };
   };
 }

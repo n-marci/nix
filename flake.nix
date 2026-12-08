@@ -73,5 +73,20 @@
       };
     in {
       inherit (mesh) colmena colmenaHive nixosConfigurations;
+
+      # nix run .#add-host -- [--admin] <name> <installer-ip> [syncthing-role]
+      packages.x86_64-linux.add-host = unstable.writeShellApplication {
+        name = "add-host";
+        runtimeInputs = with unstable; [ age gawk git gnused mkpasswd nixos-anywhere openssh sops syncthing ];
+        text = builtins.readFile ./scripts/add-host.sh;
+      };
+
+      # nix run .#sops-config - writes .sops.yaml and re-keys secrets/
+      packages.x86_64-linux.sops-config = unstable.writeShellApplication {
+        name = "sops-config";
+        runtimeInputs = with unstable; [ git gnugrep sops ];
+        runtimeEnv.SOPS_CONFIG = unstable.writeText "sops.yaml" mesh.sopsConfig;
+        text = builtins.readFile ./scripts/sops-config.sh;
+      };
     };
 }

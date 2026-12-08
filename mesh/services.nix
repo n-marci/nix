@@ -63,7 +63,7 @@ in
 
       syncthing = {
         enable = true;
-        homes = [ "e-yoga" "unicorn" ];
+        homes = [ "e-yoga" "unicorn" "framework-12" ];
         servers = [ "inspirion" ];
         phones = [ "s20-plus" "pixel-8" ];
         whatsapp = [ "pixel-8-whatsapp" ];

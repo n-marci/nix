@@ -1,6 +1,5 @@
 { config, lib, ... }:
 let
-  inherit (config.marci.host) user;
   disk = "/dev/disk/by-id/ata-SanDisk_SSD_PLUS_1000GB_23132T801154";
 in
 {
@@ -44,36 +43,6 @@ in
                   };
                   "@persist" = {
                     mountpoint = "/persist";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-
-                  # syncthing
-                  "@nix" = {
-                    mountpoint = "/home/${user}/nix";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-                  "@secrets" = {
-                    mountpoint = "/home/${user}/secrets";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-                  "@wallpapers" = {
-                    mountpoint = "/home/${user}/Pictures/wallpapers";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-                  "@obsidian" = {
-                    mountpoint = "/home/${user}/obsidian";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-                  "@phone" = {
-                    mountpoint = "/home/${user}/phone";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-                  "@signal" = {
-                    mountpoint = "/home/${user}/signal";
-                    mountOptions = [ "compress=zstd" "noatime" "nofail" ];
-                  };
-                  "@whatsapp" = {
-                    mountpoint = "/home/${user}/whatsapp";
                     mountOptions = [ "compress=zstd" "noatime" "nofail" ];
                   };
                 };

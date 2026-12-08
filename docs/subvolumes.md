@@ -81,7 +81,9 @@ flowchart TD
     M -- yes --> SKIP([leave alone])
     M -- no --> K{what's there?}
     K -- "empty dir tree" --> DEL[remove] --> N
-    K -- "dir with files" --> CONV[reflink-copy into subvolume,<br/>original → displaced/] --> V
+    K -- "dir with files" --> RUN{requiredBy unit running?}
+    RUN -- yes --> FAIL([fail, converted on next boot])
+    RUN -- no --> CONV[reflink-copy into subvolume,<br/>original → displaced/] --> V
     K -- subvolume --> V{reset token new?}
     K -- nothing --> N
     V -- no --> OK([ok])
@@ -92,6 +94,9 @@ flowchart TD
 ```
 
 - **Archive** = `mv --no-copy` (atomic rename within `@`) + `btrfs property set ro true`.
+- **Archive/displaced dir** = `stateDir` if the path is on the same mount, otherwise `<mount point>/.subvolumes`
+  (e.g. `/home/.subvolumes` when `/home` is its own subvolume), since a rename can't cross subvolumes.
+  `managed` and `reset/` always stay in `stateDir`.
 - **Restore** = `btrfs subvolume snapshot` (instant CoW; the archive is kept).
 - **Subvolume check** = btrfs and inode `256`.
 
@@ -112,4 +117,6 @@ Archives are **local only**. btrbk does not back them up.
   That includes `tailscaled`, so a deploy over Tailscale can lose its SSH session (exit 255) even though the switch completes.
 - Don't declare nested managed paths (`/a` and `/a/b`).
 - Renaming a path in Nix = disable old + enable new (old data gets archived).
-- Only for hosts with `/var/lib` on btrfs.
+- Only for hosts with the managed paths on btrfs (not unicorn, which is ext4).
+- Converting a plain directory with data is refused while a `requiredBy` unit runs (e.g. syncthing during a switch),
+  because files written during the copy would be lost. Use `colmena apply boot` and reboot for that.

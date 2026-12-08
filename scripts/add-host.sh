@@ -28,7 +28,7 @@ name=$1
 ip=$2
 role=${3:-homes}
 home=${HOST_USER:-marci} # marci.host.user of the new host
-target="nixos@$ip"
+target="root@$ip"
 
 repo=$(git rev-parse --show-toplevel)
 cd "$repo"
@@ -220,7 +220,7 @@ done
 hash=$(printf '%s' "$password" | mkpasswd -m yescrypt --stdin)
 unset password password2
 
-nixos-anywhere \
+nix run github:nix-community/nixos-anywhere -- \
   --flake ".#$name" \
   --target-host "$target" \
   --extra-files "$files" \

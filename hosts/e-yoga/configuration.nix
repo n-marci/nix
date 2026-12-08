@@ -42,6 +42,9 @@ in
     };
 
     configurations.plymouth.enable = true;
+
+    # syncthing folders (and /var/lib/tailscale) as btrfs subvolumes, see blocks/services/subvolumes.nix
+    subvolumes.enable = true;
   };
 
   ##############################################################################

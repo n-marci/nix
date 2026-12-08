@@ -86,8 +86,10 @@ in
       if (elem "${name}" cfg.homes) then "/home/${user}"
       else if (elem "${name}" cfg.servers) then "/${service-dir}/syncthing"
       else "/home/${user}";
-    # folders stored as btrfs subvolumes on servers
+    # folders stored as btrfs subvolumes on servers and homes (only if marci.subvolumes is enabled on the host)
     subvolumeFolders = filter (folder: elem folder cfg.folders) [ "nix" "secrets" "wallpapers" "obsidian" "phone" "signal" "whatsapp" ];
+    isHome = elem name cfg.homes;
+    folderPath = folder: config.services.syncthing.settings.folders.${folder}.path;
   in
   {
     services.syncthing = {
@@ -304,14 +306,21 @@ in
     # SUBVOLUMES
     ##############################################################################
 
-    marci.subvolumes.paths = mkIf (elem name cfg.servers) (lib.listToAttrs (map (folder: {
-      name = "${path}/${folder}";
+    marci.subvolumes.paths = mkIf (isHome || elem name cfg.servers) (lib.listToAttrs (map (folder: {
+      name = folderPath folder;
       value = {
         requiredBy = [ "syncthing.service" "syncthing-init.service" ];
         owner = user;
-        group = "syncthing";
+        group = if isHome then config.users.users.${user}.group else "syncthing";
       };
     }) subvolumeFolders));
+
+    # parents below the home (e.g. ~/Pictures) are created by root before the subvolume
+    systemd.tmpfiles.settings."10-syncthing-parents" = mkIf (isHome && config.marci.subvolumes.enable) (
+      lib.genAttrs (filter (dir: dir != path) (unique (map (folder: dirOf (folderPath folder)) subvolumeFolders))) (_: {
+        d = { user = user; group = config.users.users.${user}.group; mode = "0755"; };
+      })
+    );
 
   ##############################################################################
   # BTRFS ON HOST

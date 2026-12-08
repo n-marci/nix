@@ -2,6 +2,7 @@
 
 keys:
   - &e-yoga age1nx92dj76c6jnpa9e6uetxt60jz7smlp9hrpdcuf5kgxakmp3258q8qhqzk
+  - &framework-12 age1h05rt43xjsnmzs6n6kareklj0qc2qp6nzkpzluy22rkzlua4gy5q66aerj
   - &helix-b age1h49wmret6q25e9tyy0hzhwgr30rv22g3mg99dffftrpcc8zh35jqmvvrpk
   - &inspirion age12kzru9qf09hr22vaxessg97kf0v047hqqdpyaa2q3kamjpgk4yaq3069m4
   - &ovh-vps age1shnvy8xlcqew7z4qy5exvyqm40u795lc0723ceuml9qqy9kumf3sujkj9c
@@ -11,6 +12,7 @@ creation_rules:
     key_groups:
     - age:
       - *e-yoga
+      - *framework-12
       - *helix-b
       - *inspirion
       - *ovh-vps
@@ -20,26 +22,37 @@ creation_rules:
     - age:
       - *e-yoga
       - *unicorn
+      - *framework-12
+  - path_regex: secrets/framework-12.yaml$
+    key_groups:
+    - age:
+      - *framework-12
+      - *e-yoga
+      - *unicorn
   - path_regex: secrets/helix-b.yaml$
     key_groups:
     - age:
       - *helix-b
       - *e-yoga
       - *unicorn
+      - *framework-12
   - path_regex: secrets/inspirion.yaml$
     key_groups:
     - age:
       - *inspirion
       - *e-yoga
       - *unicorn
+      - *framework-12
   - path_regex: secrets/ovh-vps.yaml$
     key_groups:
     - age:
       - *ovh-vps
       - *e-yoga
       - *unicorn
+      - *framework-12
   - path_regex: secrets/unicorn.yaml$
     key_groups:
     - age:
       - *unicorn
       - *e-yoga
+      - *framework-12

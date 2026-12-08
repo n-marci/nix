@@ -8,7 +8,7 @@ let
 
   # full admins: ssh into every server and decrypt every sops file
   # after a change: nix run .#sops-config, then deploy the servers
-  admins = [ "e-yoga" "unicorn" ];
+  admins = [ "e-yoga" "unicorn" "framework-12" ];
 in
 {
   config = mkIf (cfg.enable) {

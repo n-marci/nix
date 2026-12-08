@@ -14,7 +14,12 @@
 #                                               empty subvolume is created (once)
 #
 # Archives live in ${stateDir}/archive/<escaped-path>/<timestamp> and are never
-# deleted automatically.
+# deleted automatically. Subvolumes can only be renamed within one btrfs
+# subvolume, so paths on another mount than stateDir (e.g. /home on its own
+# subvolume) use <mount point>/.subvolumes/{archive,displaced} instead.
+#
+# Converting a non-empty plain directory copies it, so it is refused while a
+# unit in `requiredBy` runs (e.g. syncthing on a deploy). It happens at boot.
 
 { config, lib, pkgs, utils, ... }:
 
@@ -27,15 +32,29 @@ let
     runtimeInputs = with pkgs; [ btrfs-progs coreutils findutils util-linux systemd ];
     text = ''
       STATE_DIR=${lib.escapeShellArg cfg.stateDir}
-      ARCHIVE_DIR="$STATE_DIR/archive"
       RESET_DIR="$STATE_DIR/reset"
-      DISPLACED_DIR="$STATE_DIR/displaced"
 
       log() { echo "$*"; }
       die() { echo "ERROR: $*" >&2; exit 1; }
 
       timestamp() { date +%Y%m%dT%H%M%S; }
       escape() { systemd-escape --path "$1"; }
+
+      # mount point of the closest existing ancestor
+      mount_of() {
+        local p="$1"
+        while [ ! -e "$p" ]; do p="$(dirname "$p")"; done
+        findmnt -nfo TARGET -T "$p"
+      }
+
+      # archive and displaced dirs have to be on the same mount as the path
+      state_for() {
+        local mnt
+        mnt="$(mount_of "$(dirname "$1")")"
+        if [ "$mnt" = "$(mount_of "$STATE_DIR")" ]; then echo "$STATE_DIR"; else echo "''${mnt%/}/.subvolumes"; fi
+      }
+      archive_dir() { echo "$(state_for "$1")/archive"; }
+      displaced_dir() { echo "$(state_for "$1")/displaced"; }
 
       is_subvolume() {
         [ -d "$1" ] && [ ! -L "$1" ] \
@@ -45,7 +64,7 @@ let
 
       latest_archive() {
         local dir
-        dir="$ARCHIVE_DIR/$(escape "$1")"
+        dir="$(archive_dir "$1")/$(escape "$1")"
         [ -d "$dir" ] || return 0
         find "$dir" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | tail -n 1
       }
@@ -55,7 +74,7 @@ let
 
       archive() {
         local path="$1" dir dest
-        dir="$ARCHIVE_DIR/$(escape "$path")"
+        dir="$(archive_dir "$path")/$(escape "$path")"
         dest="$dir/$(timestamp)"
         mkdir -p "$dir"
         [ -e "$dest" ] && dest="$dest-$$"
@@ -101,13 +120,21 @@ let
             log "removing empty directory skeleton at $path"
             find "$path" -depth -type d -empty -delete
           else
+            local unit displaced
+            for unit in ''${REQUIRED_BY:-}; do
+              if systemctl is-active --quiet "$unit"; then
+                die "$path is a plain directory and $unit is running - it is converted on the next boot"
+              fi
+            done
             log "converting plain directory $path into a subvolume"
+            [ -e "$path.subvolume-tmp" ] && btrfs subvolume delete "$path.subvolume-tmp"
             btrfs subvolume create "$path.subvolume-tmp"
             cp -a --reflink=always "$path/." "$path.subvolume-tmp/"
-            mkdir -p "$DISPLACED_DIR"
-            move "$path" "$DISPLACED_DIR/$esc-$(timestamp)"
+            displaced="$(displaced_dir "$path")"
+            mkdir -p "$displaced"
+            move "$path" "$displaced/$esc-$(timestamp)"
             move "$path.subvolume-tmp" "$path"
-            log "original directory kept in $DISPLACED_DIR"
+            log "original directory kept in $displaced"
           fi
         fi
 
@@ -126,7 +153,7 @@ let
         make_parent "$path"
         latest="$(latest_archive "$path")"
         if [ "$reset_requested" = 0 ] && [ -n "$latest" ]; then
-          btrfs subvolume snapshot "$ARCHIVE_DIR/$esc/$latest" "$path"
+          btrfs subvolume snapshot "$(archive_dir "$path")/$esc/$latest" "$path"
           log "restored $path from archive $latest"
         fi
         if ! is_subvolume "$path"; then
@@ -255,6 +282,7 @@ in
         conflicts = [ "shutdown.target" ];
         unitConfig.DefaultDependencies = false;
         stopIfChanged = false;
+        environment.REQUIRED_BY = lib.concatStringsSep " " sv.requiredBy;
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
